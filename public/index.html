@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediApp - Virtual Prototype Simulation Console</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Leaflet.js Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- SIMULATION HEADER -->
+  <header>
+    <div class="header-logo">
+      <div class="pulse-dot"></div>
+      <h1>MediApp <span style="font-weight: 300; font-size: 0.9rem; color: var(--text-muted);">Virtual Prototype Console</span></h1>
+    </div>
+    <div class="system-status">
+      <div>Time: <span id="sys-clock" style="font-weight: 600;">00:00:00</span></div>
+      <div>Database: <span class="status-badge"><i class="fa-solid fa-server"></i> Local JSON File</span></div>
+    </div>
+  </header>
+
+  <!-- DASHBOARD WORKSPACE -->
+  <div class="simulator-container">
+
+    <!-- LEFT PANEL: SIMULATION CONTROLLERS (MOCK HARDWARE) -->
+    <section class="glass-panel">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-sliders"></i> Sensor Mock Panel</h2>
+        <span class="status-badge" style="background: rgba(0, 229, 255, 0.1); color: var(--primary); border-color: rgba(0, 229, 255, 0.2);">Hardware Emulation</span>
+      </div>
+      
+      <div class="panel-body">
+        
+        <!-- Vitals Sliders -->
+        <div class="control-group">
+          <div class="control-group-title">Patient Vital Sensors</div>
+          
+          <div class="vital-slider-container">
+            <div class="slider-label">
+              <span>Heart Rate</span>
+              <span><span id="val-hr" class="value">72</span> bpm</span>
+            </div>
+            <input type="range" id="slider-hr" min="40" max="180" value="72">
+          </div>
+
+          <div class="vital-slider-container">
+            <div class="slider-label">
+              <span>Oxygen Level (SpO₂)</span>
+              <span><span id="val-spo2" class="value">98</span>%</span>
+            </div>
+            <input type="range" id="slider-spo2" min="70" max="100" value="98">
+          </div>
+
+          <div class="vital-slider-container">
+            <div class="slider-label">
+              <span>Blood Pressure (Systolic)</span>
+              <span><span id="val-bpsystolic" class="value">118</span> mmHg</span>
+            </div>
+            <input type="range" id="slider-bpsystolic" min="90" max="180" value="118">
+          </div>
+
+          <div class="vital-slider-container">
+            <div class="slider-label">
+              <span>Body Temp</span>
+              <span><span id="val-temp" class="value">98.6</span> °F</span>
+            </div>
+            <input type="range" id="slider-temp" min="95" max="105" step="0.1" value="98.6">
+          </div>
+
+          <div class="vital-slider-container">
+            <div class="slider-label">
+              <span>Respiratory Rate</span>
+              <span><span id="val-resprate" class="value">16</span> breaths/min</span>
+            </div>
+            <input type="range" id="slider-resprate" min="8" max="30" value="16">
+          </div>
+
+          <button id="btn-trigger-anomaly" class="btn btn-danger" style="margin-top: 5px;">
+            <i class="fa-solid fa-triangle-exclamation"></i> Simulate Crisis State
+          </button>
+        </div>
+
+        <!-- Location Slider -->
+        <div class="control-group">
+          <div class="control-group-title">GPS Location Simulator</div>
+          
+          <div class="vital-slider-container">
+            <div class="slider-label">
+              <span>Simulated Lat</span>
+              <span><span id="val-lat" class="value">37.7749</span></span>
+            </div>
+            <input type="range" id="slider-lat" min="37.7650" max="37.7850" step="0.0001" value="37.7749">
+          </div>
+
+          <div class="vital-slider-container">
+            <div class="slider-label">
+              <span>Simulated Lng</span>
+              <span><span id="val-lng" class="value">-122.4194</span></span>
+            </div>
+            <input type="range" id="slider-lng" min="-122.4300" max="-122.4050" step="0.0001" value="-122.4194">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <button id="btn-mock-home" class="btn btn-secondary btn-sm" style="font-size: 0.75rem;">
+              <i class="fa-solid fa-house"></i> Set Home
+            </button>
+            <button id="btn-mock-walk" class="btn btn-secondary btn-sm" style="font-size: 0.75rem;">
+              <i class="fa-solid fa-person-walking"></i> Walk Away
+            </button>
+          </div>
+          <button id="btn-sync-gps" class="btn btn-secondary btn-sm" style="margin-top: 10px; font-size: 0.75rem; border-color: var(--border-accent); background: rgba(0, 229, 255, 0.02); width: 100%;">
+            <i class="fa-solid fa-location-crosshairs"></i> Use Actual Device GPS
+          </button>
+          <button id="btn-set-home" class="btn btn-secondary btn-sm" style="margin-top: 5px; font-size: 0.75rem; width: 100%;">
+            <i class="fa-solid fa-house-medical-circle-check"></i> Save Current Location as Home
+          </button>
+        </div>
+
+        <!-- Terminal Logs -->
+        <div class="terminal-container">
+          <div class="terminal-header">System Activity Logs</div>
+          <div id="terminal-logs" class="terminal-logs">
+            <!-- Simulated logs print here -->
+            <div class="log-item info">[SYS] Console initialized. Connecting to mock APIs...</div>
+            <div class="log-item success">[SYS] Connection established. database.json loaded.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CENTER PANEL: PATIENT PHONE APP EMULATOR -->
+    <section class="glass-panel center-panel">
+      <div class="phone-wrapper">
+        <!-- Notch -->
+        <div class="phone-notch"></div>
+        
+        <!-- Status Bar -->
+        <div class="phone-status-bar">
+          <span id="phone-time">12:00 PM</span>
+          <div class="phone-status-icons">
+            <i class="fa-solid fa-wifi"></i>
+            <i class="fa-solid fa-signal"></i>
+            <i class="fa-solid fa-battery-three-quarters"></i>
+          </div>
+        </div>
+
+        <!-- Dynamic Screen Frame -->
+        <div class="phone-screen" id="phone-screen-container">
+          
+          <!-- Screen 1: Splash/Get Started -->
+          <div id="scr-splash" class="app-screen active" style="justify-content: center; align-items: center; text-align: center;">
+            <div class="auth-logo-area" style="margin-top: 0;">
+              <div class="auth-icon" style="width: 80px; height: 80px; font-size: 2.2rem;">
+                <i class="fa-solid fa-heart-pulse"></i>
+              </div>
+              <h2 style="font-family: 'Outfit'; font-size: 1.8rem; margin-top: 15px;">MediBand</h2>
+              <p style="color: var(--text-muted); font-size: 0.85rem; max-width: 220px; line-height: 1.5;">Your Virtual Health Guardian & Emergency Companion</p>
+            </div>
+            <button id="btn-splash-start" class="btn" style="width: 100%; max-width: 220px; padding: 12px; border-radius: 25px;">
+              Get Started <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <!-- Screen 2: Login / Register / OTP -->
+          <div id="scr-auth" class="app-screen">
+            <div class="auth-logo-area">
+              <div class="auth-icon"><i class="fa-solid fa-lock"></i></div>
+              <h2 id="auth-title">Welcome Back</h2>
+              <p id="auth-subtitle" style="font-size: 0.75rem; color: var(--text-muted);">Please log in to your account</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form">
+              <div class="input-field">
+                <label>Username</label>
+                <input type="text" id="login-username" value="patient" required>
+              </div>
+              <div class="input-field">
+                <label>Password</label>
+                <div style="position: relative; display: flex; align-items: center;">
+                  <input type="password" id="login-password" value="password" style="width: 100%; padding-right: 40px;" required>
+                  <button type="button" id="btn-toggle-password" style="position: absolute; right: 10px; background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;">
+                    <i class="fa-solid fa-eye" id="password-toggle-icon"></i>
+                  </button>
+                </div>
+              </div>
+              <div style="font-size: 0.7rem; color: var(--text-muted); text-align: center; margin: 8px 0 12px; background: rgba(0, 229, 255, 0.05); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.1);">
+                <i class="fa-solid fa-circle-info" style="color: var(--primary); margin-right: 4px;"></i> Demo: <code>patient</code> / <code>password</code> or <code>nithish Reddy</code> / <code>Nithish@2006</code>
+              </div>
+              <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Sign In</button>
+              <div class="auth-links">
+                <a href="#" id="link-goto-register">Create Account</a>
+                <a href="#" id="link-forgot-pass">Forgot Password?</a>
+              </div>
+            </form>
+
+            <!-- Register Form (Hidden Initially) -->
+            <form id="form-register" class="auth-form" style="display: none;">
+              <div class="input-field">
+                <label>Username</label>
+                <input type="text" id="reg-username" placeholder="e.g. patient" required>
+              </div>
+              <div class="input-field">
+                <label>Email Address</label>
+                <input type="email" id="reg-email" placeholder="e.g. john@email.com" required>
+              </div>
+              <div class="input-field">
+                <label>Phone Number</label>
+                <input type="tel" id="reg-phone" placeholder="e.g. +15550192834" required>
+              </div>
+              <div class="input-field">
+                <label>Password</label>
+                <div style="position: relative; display: flex; align-items: center;">
+                  <input type="password" id="reg-password" style="width: 100%; padding-right: 40px;" required>
+                  <button type="button" id="btn-toggle-reg-password" style="position: absolute; right: 10px; background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;">
+                    <i class="fa-solid fa-eye" id="reg-password-toggle-icon"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="btn" style="width: 100%; margin-top: 10px;">Register</button>
+              <div class="auth-links">
+                <a href="#" id="link-goto-login">Already have an account? Sign In</a>
+              </div>
+            </form>
+
+            <!-- OTP Verification Form (Hidden Initially) -->
+            <form id="form-otp" class="auth-form" style="display: none;">
+              <div class="input-field">
+                <label>Enter 6-Digit OTP</label>
+                <input type="text" id="otp-code" maxlength="6" style="text-align: center; font-size: 1.5rem; letter-spacing: 5px;" placeholder="000000" required>
+              </div>
+              <p style="font-size: 0.7rem; color: var(--text-muted); text-align: center; margin-bottom: 15px;">We have sent a verification code to your phone number. Check the Simulator Logs!</p>
+              <button type="submit" class="btn" style="width: 100%;">Verify & Complete</button>
+            </form>
+          </div>
+
+          <!-- Screen 3: Home Dashboard -->
+          <div id="scr-home" class="app-screen">
+            <div class="app-header">
+              <div>
+                <p style="font-size: 0.7rem; color: var(--text-muted);">Welcome back,</p>
+                <h3 id="app-profile-name">John Doe</h3>
+              </div>
+              <div class="app-profile-avatar" id="btn-nav-profile-avatar"></div>
+            </div>
+
+            <!-- AI Health Insights Card -->
+            <div class="control-group" id="app-health-insights-card" style="border-color: var(--border-accent); background: rgba(0, 229, 255, 0.03); padding: 12px; margin-bottom: 15px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <span class="control-group-title" style="font-size: 0.75rem; margin-bottom: 0;"><i class="fa-solid fa-brain"></i> AI Health Assessment</span>
+                <span class="status-badge" id="app-health-risk-badge" style="font-size: 0.65rem; padding: 2px 8px; background: rgba(16, 185, 129, 0.15); color: var(--success); border-color: rgba(16, 185, 129, 0.3);">🟢 Low Risk</span>
+              </div>
+              
+              <div style="display: grid; grid-template-columns: 80px 1fr; gap: 12px; align-items: center;">
+                <!-- Radial Progress Score -->
+                <div style="position: relative; width: 70px; height: 70px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.25); border-radius: 50%; border: 3.5px solid var(--success); box-shadow: 0 0 10px rgba(16,185,129,0.2); transition: all 0.3s;" id="app-health-score-circle">
+                  <div style="text-align: center;">
+                    <div style="font-size: 1.25rem; font-weight: 800; color: #ffffff;" id="app-health-score-val">95</div>
+                    <div style="font-size: 0.5rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Score</div>
+                  </div>
+                </div>
+
+                <!-- Details progress stats -->
+                <div style="display: flex; flex-direction: column; gap: 6px; font-size: 0.75rem;">
+                  <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-bottom: 2px;">
+                      <span>Heart Health</span>
+                      <span id="app-health-heart-val">96%</span>
+                    </div>
+                    <div style="width: 100%; height: 5px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                      <div id="app-health-heart-bar" style="width: 96%; height: 100%; background: var(--success); border-radius: 3px; transition: width 0.3s;"></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--text-muted); margin-bottom: 2px;">
+                      <span>Diabetes Risk</span>
+                      <span id="app-health-sugar-val">12%</span>
+                    </div>
+                    <div style="width: 100%; height: 5px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden;">
+                      <div id="app-health-sugar-bar" style="width: 12%; height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.3s;"></div>
+                    </div>
+                  </div>
+
+                  <div style="font-size: 0.65rem; color: var(--text-muted); display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-top: 1px dashed var(--border-light); padding-top: 6px; margin-top: 4px;">
+                    <div style="grid-column: span 2;">Stress Level: <strong id="app-health-stress-val" style="color: #ffffff;">Low</strong></div>
+                    <div>BP Status: <strong id="app-health-bp-status" style="color: #ffffff;">Normal</strong></div>
+                    <div>SpO₂ Status: <strong id="app-health-spo2-status" style="color: #ffffff;">Excellent</strong></div>
+                    <div style="grid-column: span 2;">Temp Status: <strong id="app-health-temp-status" style="color: #ffffff;">Normal</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dynamic Health Recommendation List -->
+              <div style="border-top: 1px solid var(--border-light); padding-top: 8px; margin-top: 10px; font-size: 0.7rem;" id="app-health-recs-box">
+                <div style="font-weight: 700; color: var(--text-muted); text-transform: uppercase; font-size: 0.6rem; margin-bottom: 5px; letter-spacing: 0.5px;">AI Recommendations</div>
+                <ul id="app-health-recs-list" style="list-style-type: none; display: flex; flex-direction: column; gap: 4px; color: var(--text-main);">
+                  <li><i class="fa-solid fa-circle-check" style="color: var(--success); margin-right: 4px;"></i> Walk 30 mins today</li>
+                  <li><i class="fa-solid fa-circle-check" style="color: var(--success); margin-right: 4px;"></i> Drink more water</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Home Vitals Stats -->
+            <div class="dashboard-vitals-card">
+              <div class="app-vital-stat" id="app-stat-hr">
+                <span class="v-title"><i class="fa-solid fa-heart"></i> Heart Rate</span>
+                <span class="v-value"><span id="app-val-hr">--</span> bpm</span>
+              </div>
+              <div class="app-vital-stat" id="app-stat-spo2">
+                <span class="v-title"><i class="fa-solid fa-wind"></i> SpO₂</span>
+                <span class="v-value"><span id="app-val-spo2">--</span>%</span>
+              </div>
+              <div class="app-vital-stat" id="app-stat-bp">
+                <span class="v-title"><i class="fa-solid fa-gauge"></i> Blood Pres.</span>
+                <span class="v-value" style="font-size: 0.95rem; margin-top: 3px;"><span id="app-val-bp">--/--</span> mmHg</span>
+              </div>
+              <div class="app-vital-stat" id="app-stat-temp">
+                <span class="v-title"><i class="fa-solid fa-temperature-three-quarters"></i> Temp</span>
+                <span class="v-value"><span id="app-val-temp">--</span> °F</span>
+              </div>
+              <div class="app-vital-stat" id="app-stat-resprate" style="grid-column: span 2;">
+                <span class="v-title"><i class="fa-solid fa-lungs"></i> Respiratory Rate</span>
+                <span class="v-value"><span id="app-val-resprate">--</span> breaths/min</span>
+              </div>
+            </div>
+
+            <!-- Emergency SOS trigger area -->
+            <div class="sos-container">
+              <button id="app-btn-sos" class="sos-trigger-btn">SOS</button>
+              <span class="sos-subtext">Tap in case of emergency.<br>Will alert caregivers & ambulance.</span>
+            </div>
+
+            <!-- Upcoming Pills -->
+            <div style="margin-top: 10px;">
+              <h4 style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+                <span>Today's Medication</span>
+                <span id="app-med-compliance" style="color: var(--success); font-size: 0.75rem;">100% compliance</span>
+              </h4>
+              <div id="app-home-meds-list">
+                <!-- Javascript will load medications schedule here -->
+              </div>
+            </div>
+
+            <!-- AI Symptom Checker Shortcut -->
+            <div class="quick-card" id="btn-nav-ai-diagnose" style="margin-top: 15px; border: 1px solid var(--border-accent); background: rgba(0, 229, 255, 0.04);">
+              <div class="quick-card-icon" style="color: var(--primary);"><i class="fa-solid fa-robot"></i></div>
+              <div class="quick-card-info">
+                <h4>AI Symptom Checker</h4>
+                <p style="font-size: 0.65rem;">Analyze symptoms & schedule treatments</p>
+              </div>
+              <i class="fa-solid fa-chevron-right" style="margin-left: auto; font-size: 0.8rem; color: var(--text-muted);"></i>
+            </div>
+
+            <!-- Quick Medical Card Shortcut -->
+            <div class="quick-card" id="btn-nav-qr-card" style="margin-top: 15px;">
+              <div class="quick-card-icon"><i class="fa-solid fa-id-card"></i></div>
+              <div class="quick-card-info">
+                <h4>Digital Medical QR Badge</h4>
+                <p style="font-size: 0.65rem;">Tap to display QR code for paramedics and hospitals</p>
+              </div>
+              <i class="fa-solid fa-chevron-right" style="margin-left: auto; font-size: 0.8rem; color: var(--text-muted);"></i>
+            </div>
+
+            <!-- Nearby Facilities Card Shortcut -->
+            <div class="quick-card" id="btn-nav-nearby" style="margin-top: 10px; border-color: rgba(16, 185, 129, 0.25); background: rgba(16, 185, 129, 0.02);">
+              <div class="quick-card-icon" style="color: var(--success);"><i class="fa-solid fa-map-location-dot"></i></div>
+              <div class="quick-card-info">
+                <h4>Nearby Medical Services</h4>
+                <p style="font-size: 0.65rem;">Find hospitals, pharmacies & ambulances</p>
+              </div>
+              <i class="fa-solid fa-chevron-right" style="margin-left: auto; font-size: 0.8rem; color: var(--text-muted);"></i>
+            </div>
+          </div>
+
+          <!-- Screen 4: Medical Profile Form -->
+          <div id="scr-profile" class="app-screen">
+            <div class="app-header">
+              <h3>Edit Medical Profile</h3>
+              <button class="btn btn-secondary btn-sm" id="btn-profile-save" style="padding: 5px 12px; font-size: 0.75rem;">Save</button>
+            </div>
+            
+            <form id="form-profile" class="app-scroll-form">
+              <div class="input-field">
+                <label>Full Name</label>
+                <input type="text" id="prof-name" placeholder="John Doe">
+              </div>
+              <div class="input-field" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div>
+                  <label>Age</label>
+                  <input type="number" id="prof-age" placeholder="68">
+                </div>
+                <div>
+                  <label>Gender</label>
+                  <select id="prof-gender">
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="input-field">
+                <label>Blood Group</label>
+                <select id="prof-blood">
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+              <div class="input-field">
+                <label>Allergies</label>
+                <textarea id="prof-allergies" rows="2" placeholder="e.g. Penicillin, Peanuts"></textarea>
+              </div>
+              <div class="input-field">
+                <label>Existing Diseases</label>
+                <textarea id="prof-diseases" rows="2" placeholder="e.g. Diabetes, Hypertension"></textarea>
+              </div>
+              <div class="input-field">
+                <label>Primary Care Doctor</label>
+                <input type="text" id="prof-doctor" placeholder="e.g. Dr. Robert Chen - +1 555 014 9988">
+              </div>
+              <div class="input-field">
+                <label>Emergency Contact Name</label>
+                <input type="text" id="prof-contact-name" placeholder="Sarah Doe">
+              </div>
+              <div class="input-field">
+                <label>Emergency Contact Phone</label>
+                <input type="tel" id="prof-contact-phone" placeholder="+1 (555) 019-2834">
+              </div>
+            </form>
+          </div>
+
+          <!-- Screen 5: Medications Manager -->
+          <div id="scr-meds" class="app-screen">
+            <div class="app-header">
+              <h3>Medications Manager</h3>
+              <button class="btn btn-sm" id="btn-meds-add-toggle" style="padding: 5px 12px; font-size: 0.75rem;"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+
+            <!-- List meds -->
+            <div id="meds-list-container" style="flex: 1; overflow-y: auto;">
+              <!-- Javascript updates meds list here -->
+            </div>
+
+            <!-- Add Med Form Modal overlay inside screen -->
+            <div id="meds-add-form-container" style="display: none; background: rgba(13, 17, 34, 0.95); position: absolute; top: 0; left: 0; width: 100%; height: 100%; padding: 20px; z-index: 10; flex-direction: column;">
+              <div class="app-header" style="margin-top: 0;">
+                <h3>Add New Prescription</h3>
+                <button class="btn btn-secondary btn-sm" id="btn-meds-add-cancel" style="padding: 5px 12px; font-size: 0.75rem;">Cancel</button>
+              </div>
+              <form id="form-add-med">
+                <div class="input-field">
+                  <label>Medication Name</label>
+                  <input type="text" id="med-new-name" placeholder="e.g. Lisinopril" required>
+                </div>
+                <div class="input-field">
+                  <label>Dosage</label>
+                  <input type="text" id="med-new-dosage" placeholder="e.g. 10mg" required>
+                </div>
+                <div class="input-field">
+                  <label>Schedule Time</label>
+                  <input type="time" id="med-new-time" value="08:00" required>
+                </div>
+                <div class="input-field" style="flex-direction: row; justify-content: space-between; align-items: center; margin-top: 10px;">
+                  <label for="med-new-voice" style="cursor: pointer;">Voice Reminder Enabled</label>
+                  <input type="checkbox" id="med-new-voice" checked style="width: 20px; height: 20px;">
+                </div>
+                <button type="submit" class="btn" style="width: 100%; margin-top: 25px;">Add to Schedule</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Screen 6: QR Medical Card -->
+          <div id="scr-qrcode" class="app-screen">
+            <div class="app-header">
+              <h3>Emergency Medical Card</h3>
+            </div>
+            <div class="qr-screen-container">
+              <div class="qr-wrapper" id="qrcode-target">
+                <!-- QR Code library generates inside here -->
+              </div>
+              <div class="qr-instructions">
+                <p><strong style="color: var(--text-main);"><i class="fa-solid fa-qrcode"></i> QR Verification System</strong></p>
+                <p style="margin-top: 8px;">Paramedics or hospitals scan this badge to access your vital stats, allergies, and contacts directly.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Countdown Screen overlay -->
+          <div id="scr-countdown" class="countdown-overlay">
+            <h4 style="text-transform: uppercase; letter-spacing: 2px; font-size: 0.85rem; color: var(--text-muted);">Initiating Emergency SOS</h4>
+            <div id="countdown-num" class="countdown-number">3</div>
+            <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; margin-bottom: 20px;">Caregivers and emergency dispatchers will be notified.</p>
+            <button id="btn-countdown-abort" class="btn btn-danger countdown-abort-btn">ABORT SOS</button>
+          </div>
+
+          <!-- SOS Activated Screen -->
+          <div id="scr-sos-active" class="app-screen" style="padding: 0;">
+            <div class="sos-active-wrapper">
+              <div class="sos-active-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+              <h2>EMERGENCY ACTIVATED</h2>
+              <div style="background: rgba(255,255,255,0.05); padding: 15px 25px; border-radius: 12px; border: 1px solid rgba(255,51,102,0.2);">
+                <p style="font-size: 0.85rem; font-weight: 600; color: var(--text-main);">Live Coordinates Shared</p>
+                <p id="app-sos-coords" style="font-family: monospace; font-size: 0.75rem; color: var(--primary); margin-top: 5px;">Lat: 37.7749, Lng: -122.4194</p>
+              </div>
+              <p style="font-size: 0.75rem; color: var(--text-muted); max-width: 240px;">Caregivers have been messaged. Ambulance routing requested.</p>
+              <button id="btn-sos-resolve" class="btn btn-secondary" style="margin-top: 15px; border-radius: 20px; padding: 10px 25px;">
+                Resolve Alert & Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Screen 7: AI Symptom Checker & Diagnosis -->
+          <div id="scr-ai-diagnose" class="app-screen">
+            <div class="app-header">
+              <h3>AI Symptom Checker</h3>
+              <button class="btn btn-secondary btn-sm" id="btn-ai-back" style="padding: 5px 12px; font-size: 0.75rem;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            </div>
+            
+            <div class="app-scroll-form" style="max-height: 580px; overflow-y: auto; padding-bottom: 30px;">
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4;">
+                Select your symptoms below to analyze potential conditions and get automated medication recommendations.
+              </p>
+
+              <div class="control-group" style="padding: 10px; margin-bottom: 15px; border-color: rgba(255,255,255,0.04);">
+                <div class="control-group-title" style="font-size: 0.75rem; margin-bottom: 8px;">Select All Symptoms</div>
+                
+                <div style="display: grid; grid-template-columns: 1fr; gap: 8px;" id="symptoms-checkbox-grid">
+                  <label style="display: flex; align-items: center; gap: 10px; font-size: 0.8rem; cursor: pointer; padding: 6px; background: rgba(255,255,255,0.02); border-radius: 6px;">
+                    <input type="checkbox" class="symptom-cb" value="fever" style="width: 16px; height: 16px;">
+                    <span>Fever / High Temperature</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 10px; font-size: 0.8rem; cursor: pointer; padding: 6px; background: rgba(255,255,255,0.02); border-radius: 6px;">
+                    <input type="checkbox" class="symptom-cb" value="cough" style="width: 16px; height: 16px;">
+                    <span>Dry Cough / Sore Throat</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 10px; font-size: 0.8rem; cursor: pointer; padding: 6px; background: rgba(255,255,255,0.02); border-radius: 6px;">
+                    <input type="checkbox" class="symptom-cb" value="breath" style="width: 16px; height: 16px;">
+                    <span>Shortness of Breath</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 10px; font-size: 0.8rem; cursor: pointer; padding: 6px; background: rgba(255,255,255,0.02); border-radius: 6px;">
+                    <input type="checkbox" class="symptom-cb" value="chestpain" style="width: 16px; height: 16px;">
+                    <span>Chest Pain / Pressure</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 10px; font-size: 0.8rem; cursor: pointer; padding: 6px; background: rgba(255,255,255,0.02); border-radius: 6px;">
+                    <input type="checkbox" class="symptom-cb" value="headache" style="width: 16px; height: 16px;">
+                    <span>Severe Headache</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 10px; font-size: 0.8rem; cursor: pointer; padding: 6px; background: rgba(255,255,255,0.02); border-radius: 6px;">
+                    <input type="checkbox" class="symptom-cb" value="thirst" style="width: 16px; height: 16px;">
+                    <span>Excessive Thirst / Fatigue</span>
+                  </label>
+                  <label style="display: flex; align-items: center; gap: 10px; font-size: 0.8rem; cursor: pointer; padding: 6px; background: rgba(255,255,255,0.02); border-radius: 6px;">
+                    <input type="checkbox" class="symptom-cb" value="dizziness" style="width: 16px; height: 16px;">
+                    <span>Dizziness / Lightheadedness</span>
+                  </label>
+                </div>
+              </div>
+
+              <button id="btn-run-diagnosis" class="btn" style="width: 100%;"><i class="fa-solid fa-microchip"></i> Run Diagnostic AI</button>
+
+              <!-- Prediction Results panel -->
+              <div id="ai-result-panel" class="control-group" style="display: none; margin-top: 20px; border-color: var(--border-accent); background: rgba(0, 229, 255, 0.03);">
+                <div class="control-group-title" style="color: var(--primary); display: flex; align-items: center; gap: 6px;">
+                  <i class="fa-solid fa-square-poll-horizontal"></i> Diagnostic Analysis
+                </div>
+                
+                <div style="font-size: 0.8rem; margin: 8px 0; line-height: 1.4;">
+                  <p><strong>Condition:</strong> <span id="ai-pred-condition" style="color: #ffffff;">--</span></p>
+                  <p><strong>Confidence:</strong> <span id="ai-pred-conf" style="color: var(--success);">--</span></p>
+                  <p style="margin-top: 10px;"><strong>Recommended Rx:</strong> <span id="ai-pred-rx" style="color: var(--primary);">--</span></p>
+                </div>
+
+                <!-- Auto Scheduling Area -->
+                <div style="border-top: 1px solid var(--border-light); padding-top: 10px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
+                  <div class="input-field" style="margin-bottom: 5px;">
+                    <label style="font-size: 0.65rem;">Schedule Reminder Time:</label>
+                    <input type="time" id="ai-sched-time" value="08:00" style="padding: 6px; font-size: 0.8rem;">
+                  </div>
+                  <p style="font-size: 0.65rem; color: var(--text-muted); line-height: 1.3;">Would you like to auto-schedule this medication? You will receive notifications and voice reminders.</p>
+                  
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 5px;">
+                    <button id="btn-ai-sched-yes" class="btn btn-sm" style="background: linear-gradient(135deg, var(--success) 0%, #059669 100%); color: #fff;">Yes, Schedule</button>
+                    <button id="btn-ai-sched-no" class="btn btn-secondary btn-sm">Discard</button>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Screen 8: Nearby Facilities Map Screen -->
+          <div id="scr-nearby" class="app-screen" style="padding: 0; flex-direction: column;">
+            <div class="app-header" style="padding: 15px 20px 5px; margin-bottom: 5px;">
+              <h3>Nearby Services</h3>
+              <button class="btn btn-secondary btn-sm" id="btn-nearby-back" style="padding: 5px 12px; font-size: 0.75rem;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+            </div>
+
+            <!-- Categories scroll bar -->
+            <div style="display: flex; gap: 6px; overflow-x: auto; padding: 0 20px 10px; font-size: 0.7rem; user-select: none;">
+              <span class="status-badge active" id="tab-facility-all" style="cursor: pointer; flex-shrink: 0;">All</span>
+              <span class="status-badge" id="tab-facility-hosp" style="cursor: pointer; flex-shrink: 0; background: rgba(255, 51, 102, 0.08); color: var(--alert); border-color: rgba(255, 51, 102, 0.2);"><i class="fa-solid fa-hospital"></i> Hospitals</span>
+              <span class="status-badge" id="tab-facility-pharm" style="cursor: pointer; flex-shrink: 0; background: rgba(0, 229, 255, 0.08); color: var(--primary); border-color: rgba(0, 229, 255, 0.2);"><i class="fa-solid fa-prescription-bottle-medical"></i> Pharmacies</span>
+              <span class="status-badge" id="tab-facility-blood" style="cursor: pointer; flex-shrink: 0; background: rgba(245, 158, 11, 0.08); color: var(--warning); border-color: rgba(245, 158, 11, 0.2);"><i class="fa-solid fa-droplet"></i> Blood Banks</span>
+              <span class="status-badge" id="tab-facility-amb" style="cursor: pointer; flex-shrink: 0; background: rgba(16, 185, 129, 0.08); color: var(--success); border-color: rgba(16, 185, 129, 0.2);"><i class="fa-solid fa-truck-medical"></i> Ambulances</span>
+            </div>
+
+            <!-- Map wrapper -->
+            <div style="flex: 1; position: relative; border-top: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light);">
+              <div id="app-facilities-map" style="width: 100%; height: 100%; z-index: 1;"></div>
+              <div id="app-map-loader" class="map-placeholder" style="z-index: 2; background: var(--bg-deep);">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <span>Initializing Facilities Map...</span>
+              </div>
+            </div>
+
+            <!-- Detail Card -->
+            <div id="facility-detail-card" style="display: none; background: rgba(13, 17, 34, 0.98); padding: 15px; z-index: 10; border-top: 1px solid var(--border-light); position: relative;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                <div>
+                  <h4 id="f-detail-name" style="font-size: 0.85rem; font-weight: 700; color: #ffffff;">City General Hospital</h4>
+                  <p id="f-detail-type" style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold; margin-top: 2px;">Hospital</p>
+                </div>
+                <span class="status-badge" id="f-detail-dist" style="font-size: 0.65rem; background: rgba(0, 229, 255, 0.15); color: var(--primary); border-color: rgba(0, 229, 255, 0.3);">420m away</span>
+              </div>
+              
+              <p id="f-detail-desc" style="font-size: 0.7rem; color: var(--text-muted); line-height: 1.3; margin-bottom: 12px;">Standard emergency services, ICU and surgery ward. Blood bank available.</p>
+              
+              <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 10px;">
+                <button class="btn btn-secondary btn-sm" id="btn-f-call" style="font-size: 0.75rem; padding: 8px 10px;"><i class="fa-solid fa-phone"></i> Call Facility</button>
+                <button class="btn btn-sm" id="btn-f-nav" style="font-size: 0.75rem; padding: 8px 10px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #000;"><i class="fa-solid fa-route"></i> Map Route</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Phone Nav Bar -->
+        <nav class="phone-navbar" id="app-nav-bar" style="display: none;">
+          <div class="nav-item active" id="nav-btn-home">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>Home</span>
+          </div>
+          <div class="nav-item" id="nav-btn-meds">
+            <i class="fa-solid fa-pills"></i>
+            <span>Meds</span>
+          </div>
+          <div class="nav-item" id="nav-btn-profile">
+            <i class="fa-solid fa-user-doctor"></i>
+            <span>Profile</span>
+          </div>
+          <div class="nav-item" id="nav-btn-qr">
+            <i class="fa-solid fa-qrcode"></i>
+            <span>QR Card</span>
+          </div>
+        </nav>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: CAREGIVER APP & HOSPITAL ACCESS PORTAL -->
+    <section class="right-panel">
+      
+      <!-- Caregiver Dashboard Frame -->
+      <div class="glass-panel" id="caregiver-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-users-viewfinder"></i> Caregiver Control Center</h2>
+          <span class="status-badge" style="background: rgba(16, 185, 129, 0.1); color: var(--success); border-color: rgba(16, 185, 129, 0.2);">Monitoring Patient</span>
+        </div>
+        
+        <div class="panel-body" style="padding: 15px;">
+          
+          <!-- SOS ALERT BANNER (Revealed on active emergency) -->
+          <div id="caregiver-alert-banner" class="caregiver-sos-alert-banner" style="display: none;">
+            <span><i class="fa-solid fa-triangle-exclamation fa-beat"></i> PATIENT SOS IN PROGRESS</span>
+            <button id="btn-caregiver-dismiss-alert" class="btn btn-secondary btn-sm" style="background: #ffffff; color: #000; font-size: 0.7rem; padding: 4px 10px;">Dismiss</button>
+          </div>
+
+          <!-- Vitals Summary row -->
+          <div class="caregiver-metrics">
+            <div class="caregiver-metric-card" id="cg-card-hr">
+              <div class="title">Pulse</div>
+              <div class="value"><span id="cg-val-hr">72</span> <span style="font-size: 0.6rem; color: var(--text-muted);">BPM</span></div>
+            </div>
+            <div class="caregiver-metric-card" id="cg-card-spo2">
+              <div class="title">SpO2</div>
+              <div class="value"><span id="cg-val-spo2">98</span> <span style="font-size: 0.6rem; color: var(--text-muted);">%</span></div>
+            </div>
+            <div class="caregiver-metric-card" id="cg-card-bp">
+              <div class="title">BP</div>
+              <div class="value" style="font-size: 0.85rem; line-height: 1.2; margin-top: 2px;"><span id="cg-val-bp">118/76</span></div>
+            </div>
+            <div class="caregiver-metric-card" id="cg-card-temp">
+              <div class="title">Temp</div>
+              <div class="value"><span id="cg-val-temp">98.6</span> <span style="font-size: 0.6rem; color: var(--text-muted);">°F</span></div>
+            </div>
+            <div class="caregiver-metric-card" id="cg-card-resprate">
+              <div class="title">Resp. Rate</div>
+              <div class="value"><span id="cg-val-resprate">16</span> <span style="font-size: 0.55rem; color: var(--text-muted);">B/MIN</span></div>
+            </div>
+          </div>
+
+          <!-- Geolocation Live Map -->
+          <div class="map-container">
+            <div id="caregiver-map"></div>
+            <!-- Loading state placeholder -->
+            <div id="map-loader" class="map-placeholder">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              <span>Loading GPS Live Maps...</span>
+            </div>
+          </div>
+
+          <!-- Analytics Charts -->
+          <div class="caregiver-charts-row">
+            <div class="chart-box">
+              <canvas id="chart-vitals" style="width: 100%; height: 100%;"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Hospital Scan Portal Frame -->
+      <div class="glass-panel" id="hospital-panel">
+        <div class="panel-header">
+          <h2><i class="fa-solid fa-hospital-user"></i> Hospital QR Portal</h2>
+          <span class="status-badge" style="background: rgba(255, 152, 0, 0.15); color: var(--warning); border-color: rgba(255, 152, 0, 0.25);">Clinic Access</span>
+        </div>
+        
+        <div class="panel-body hospital-portal-body" id="hospital-portal-container">
+          <!-- Mock QR Scanner screen -->
+          <div class="hospital-empty-state" id="hospital-scan-prompt">
+            <div class="hospital-icon"><i class="fa-solid fa-id-card-clip"></i></div>
+            <h3 style="font-size: 0.95rem; font-weight: 700;">Scan Patient Medical Card</h3>
+            <p style="font-size: 0.75rem; color: var(--text-muted); max-width: 250px; line-height: 1.4;">Once the patient generates a QR code on their device, trigger the scan below to simulate instant database lookup.</p>
+            <button id="btn-hospital-scan" class="btn btn-secondary">
+              <i class="fa-solid fa-qrcode"></i> Simulate QR Badge Scan
+            </button>
+          </div>
+
+          <!-- Medical records display (Hidden initially) -->
+          <div id="hospital-records-display" style="display: none; width: 100%; height: 100%; flex-direction: column; gap: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px;">
+              <h4 style="font-size: 0.85rem; color: var(--primary); font-weight: 700;"><i class="fa-solid fa-file-medical"></i> VERIFIED E-HEALTH RECORD</h4>
+              <button class="btn btn-secondary btn-sm" id="btn-hospital-clear-scan" style="padding: 4px 8px; font-size: 0.65rem;">Reset</button>
+            </div>
+
+            <div class="hospital-record-card">
+              <div class="record-field">
+                <span class="record-label">Patient Name</span>
+                <span class="record-val" id="hr-rec-name">--</span>
+              </div>
+              <div class="record-field">
+                <span class="record-label">Blood Group</span>
+                <span class="record-val" id="hr-rec-blood" style="color: var(--alert); font-weight: 700;">--</span>
+              </div>
+              <div class="record-field">
+                <span class="record-label">Age</span>
+                <span class="record-val" id="hr-rec-age">--</span>
+              </div>
+              <div class="record-field">
+                <span class="record-label">Gender</span>
+                <span class="record-val" id="hr-rec-gender">--</span>
+              </div>
+              <div class="record-field span-2">
+                <span class="record-label">Allergic Reactants</span>
+                <span class="record-val" id="hr-rec-allergies" style="color: #ffb74d;">--</span>
+              </div>
+              <div class="record-field span-2">
+                <span class="record-label">Chronic Conditions</span>
+                <span class="record-val" id="hr-rec-diseases">--</span>
+              </div>
+              <div class="record-field span-2">
+                <span class="record-label">Prescribed Medications</span>
+                <span class="record-val" id="hr-rec-meds">--</span>
+              </div>
+              <div class="record-field span-2">
+                <span class="record-label">Emergency Contacts</span>
+                <span class="record-val" id="hr-rec-contacts" style="font-size: 0.7rem;">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- QR Code generation library client-side CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Leaflet Map JS CDN -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Core SPA Controller Script -->
+  <script src="app.js"></script>
+</body>
+</html>

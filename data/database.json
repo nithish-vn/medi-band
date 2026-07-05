@@ -1,0 +1,366 @@
+{
+  "users": {
+    "patient": {
+      "username": "patient",
+      "password": "password",
+      "email": "john.doe@email.com",
+      "phone": "+1 (555) 019-2834"
+    },
+    "nithish Reddy": {
+      "username": "nithish Reddy",
+      "password": "Nithish@2006",
+      "email": "nithishreddybeeram14@gmail.com",
+      "phone": "7989879735"
+    }
+  },
+  "profile": {
+    "name": "John Doe",
+    "age": 68,
+    "gender": "Male",
+    "bloodGroup": "O+",
+    "allergies": "Penicillin, Peanuts",
+    "diseases": "Hypertension, Type 2 Diabetes, Mild Arrhythmia",
+    "doctorDetails": "Dr. Robert Chen (Cardiologist) - Phone: +1 (555) 014-9988",
+    "emergencyContacts": [
+      {
+        "name": "Sarah Doe (Daughter)",
+        "phone": "+91 7989879735"
+      }
+    ]
+  },
+  "medications": [
+    {
+      "id": "med-1",
+      "name": "Lisinopril",
+      "dosage": "10mg",
+      "schedule": "08:00",
+      "voiceReminder": true,
+      "tracker": {
+        "2026-07-01": true,
+        "2026-07-02": true,
+        "2026-07-03": false,
+        "2026-07-04": true,
+        "2026-07-05": false
+      }
+    },
+    {
+      "id": "med-2",
+      "name": "Metformin",
+      "dosage": "500mg",
+      "schedule": "13:00",
+      "voiceReminder": true,
+      "tracker": {
+        "2026-07-01": true,
+        "2026-07-02": true,
+        "2026-07-03": true,
+        "2026-07-04": true,
+        "2026-07-05": false
+      }
+    },
+    {
+      "id": "med-3",
+      "name": "Aspirin",
+      "dosage": "81mg",
+      "schedule": "20:00",
+      "voiceReminder": false,
+      "tracker": {
+        "2026-07-01": true,
+        "2026-07-02": true,
+        "2026-07-03": true,
+        "2026-07-04": false,
+        "2026-07-05": false
+      }
+    },
+    {
+      "id": "med-1783246373675",
+      "name": "Metformin",
+      "dosage": "500mg",
+      "schedule": "15:43",
+      "voiceReminder": true,
+      "tracker": {}
+    }
+  ],
+  "healthData": [
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 97,
+      "bpSystolic": 117,
+      "bpDiastolic": 77,
+      "temperature": 98.6,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 71,
+      "spo2": 99,
+      "bpSystolic": 120,
+      "bpDiastolic": 76,
+      "temperature": 98.5,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 71,
+      "spo2": 98,
+      "bpSystolic": 116,
+      "bpDiastolic": 75,
+      "temperature": 98.7,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 97,
+      "bpSystolic": 120,
+      "bpDiastolic": 77,
+      "temperature": 98.7,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 97,
+      "bpSystolic": 116,
+      "bpDiastolic": 76,
+      "temperature": 98.6,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 71,
+      "spo2": 97,
+      "bpSystolic": 116,
+      "bpDiastolic": 75,
+      "temperature": 98.5,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 97,
+      "bpSystolic": 120,
+      "bpDiastolic": 77,
+      "temperature": 98.5,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 99,
+      "bpSystolic": 116,
+      "bpDiastolic": 76,
+      "temperature": 98.6,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 97,
+      "bpSystolic": 117,
+      "bpDiastolic": 75,
+      "temperature": 98.8,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 99,
+      "bpSystolic": 120,
+      "bpDiastolic": 76,
+      "temperature": 98.6,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 71,
+      "spo2": 98,
+      "bpSystolic": 116,
+      "bpDiastolic": 75,
+      "temperature": 98.5,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 99,
+      "bpSystolic": 117,
+      "bpDiastolic": 76,
+      "temperature": 98.6,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 99,
+      "bpSystolic": 120,
+      "bpDiastolic": 76,
+      "temperature": 98.7,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 98,
+      "bpSystolic": 117,
+      "bpDiastolic": 75,
+      "temperature": 98.8,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 99,
+      "bpSystolic": 117,
+      "bpDiastolic": 76,
+      "temperature": 98.6,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 99,
+      "bpSystolic": 116,
+      "bpDiastolic": 75,
+      "temperature": 98.7,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 97,
+      "bpSystolic": 119,
+      "bpDiastolic": 77,
+      "temperature": 98.6,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 71,
+      "spo2": 98,
+      "bpSystolic": 119,
+      "bpDiastolic": 77,
+      "temperature": 98.8,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 97,
+      "bpSystolic": 120,
+      "bpDiastolic": 75,
+      "temperature": 98.8,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 99,
+      "bpSystolic": 120,
+      "bpDiastolic": 77,
+      "temperature": 98.4,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 98,
+      "bpSystolic": 119,
+      "bpDiastolic": 76,
+      "temperature": 98.7,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 98,
+      "bpSystolic": 116,
+      "bpDiastolic": 77,
+      "temperature": 98.7,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 98,
+      "bpSystolic": 118,
+      "bpDiastolic": 75,
+      "temperature": 98.6,
+      "respRate": 16
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 99,
+      "bpSystolic": 119,
+      "bpDiastolic": 76,
+      "temperature": 98.7,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 72,
+      "spo2": 97,
+      "bpSystolic": 116,
+      "bpDiastolic": 76,
+      "temperature": 98.5,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 99,
+      "bpSystolic": 117,
+      "bpDiastolic": 75,
+      "temperature": 98.7,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 98,
+      "bpSystolic": 117,
+      "bpDiastolic": 76,
+      "temperature": 98.4,
+      "respRate": 17
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 73,
+      "spo2": 99,
+      "bpSystolic": 118,
+      "bpDiastolic": 75,
+      "temperature": 98.5,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 71,
+      "spo2": 97,
+      "bpSystolic": 120,
+      "bpDiastolic": 76,
+      "temperature": 98.5,
+      "respRate": 15
+    },
+    {
+      "date": "2026-07-05",
+      "heartRate": 71,
+      "spo2": 97,
+      "bpSystolic": 118,
+      "bpDiastolic": 76,
+      "temperature": 98.6,
+      "respRate": 16
+    }
+  ],
+  "location": {
+    "lat": "16.4334",
+    "lng": "80.5771",
+    "safeZone": {
+      "lat": 16.4334,
+      "lng": 80.5771,
+      "radius": 500,
+      "enabled": true
+    }
+  },
+  "alerts": []
+}

@@ -1,0 +1,28 @@
+Disease,Fever,Cough,Fatigue,ChestPain,Breathless,Headache,Thirst,Dizziness
+Influenza,1,1,1,0,0,1,0,0
+Influenza,1,1,1,0,0,0,0,0
+Influenza,1,1,0,0,0,1,0,0
+Influenza,1,1,1,0,0,1,0,1
+Influenza,1,0,1,0,0,1,0,0
+Influenza,0,1,1,0,0,1,0,0
+Hypertension,0,0,1,0,0,1,0,1
+Hypertension,0,0,0,0,0,1,0,1
+Hypertension,0,0,1,0,0,1,0,0
+Hypertension,0,0,0,0,0,1,0,1
+Hypertension,0,0,1,0,0,0,0,1
+Angina Pectoris,0,0,1,1,1,0,0,1
+Angina Pectoris,0,0,0,1,1,0,0,0
+Angina Pectoris,0,0,1,1,1,0,0,0
+Angina Pectoris,0,0,1,1,0,0,0,1
+Angina Pectoris,0,0,0,1,1,0,0,1
+Type 2 Diabetes,0,0,1,0,0,0,1,0
+Type 2 Diabetes,0,0,1,0,0,1,1,0
+Type 2 Diabetes,0,0,0,0,0,0,1,0
+Type 2 Diabetes,0,0,1,0,0,0,1,0
+Type 2 Diabetes,0,0,0,0,0,0,1,0
+Common Cold,0,1,1,0,0,1,0,0
+Common Cold,0,1,1,0,0,0,0,0
+Common Cold,0,1,0,0,0,1,0,0
+Common Cold,0,1,1,0,0,1,0,0
+Common Cold,0,1,0,0,0,0,0,0
+Common Cold,0,0,1,0,0,1,0,0
